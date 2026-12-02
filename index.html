@@ -42,8 +42,8 @@ h1{font-family:var(--display);font-weight:400;font-size:54px;line-height:1.1;mar
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .field{margin:18px 0 0}
 .field label{display:block;font-weight:800;margin-bottom:6px}
-.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.nchip{font:inherit;font-weight:800;font-size:20px;padding:10px;border-radius:14px;border:3px solid #2C5B74;background:#0F2F44;color:#fff;cursor:pointer}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.nchip{font:inherit;font-weight:800;font-size:24px;padding:14px 10px;border-radius:14px;border:3px solid #2C5B74;background:#0F2F44;color:#fff;cursor:pointer}
 .nchip.sel{background:#fff;color:var(--ink);border-color:#fff}
 input[type=text],input[type=tel]{width:100%;font:inherit;font-weight:800;font-size:22px;padding:14px 16px;border-radius:16px;border:3px solid #2C5B74;background:#0F2F44;color:#fff;text-align:center}
 input:focus-visible,button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
@@ -131,9 +131,8 @@ input:focus-visible,button:focus-visible{outline:4px solid var(--sun);outline-of
     <h2 class="pickh">اختر رقم ورقتك</h2>
     <div class="tiles" id="tiles"></div>
     <div class="field">
-      <label for="tname">اسم الفريق</label>
+      <h2 class="pickh">اختر اسم فريقك</h2>
       <div class="names" id="names"></div>
-      <input type="text" id="tname" maxlength="20" autocomplete="off" placeholder="اكتب اسم فريقك">
     </div>
     <button class="go" id="start" disabled>ابدأ</button>
   </section>
@@ -194,11 +193,11 @@ let pickT = 0;
   b.addEventListener('click', () => { pickT = n; document.querySelectorAll('.tile').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); ready(); });
   $('tiles').appendChild(b);
 });
-const ready = () => { $('start').disabled = !(pickT && $('tname').value.trim()); };
-['الأبطال', 'نيوم', 'الفاروق', 'فريده'].forEach((nm) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nchip'; b.textContent = nm; b.addEventListener('click', () => { $('tname').value = nm; document.querySelectorAll('.nchip').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); ready(); }); $('names').appendChild(b); });
-$('tname').addEventListener('input', () => { document.querySelectorAll('.nchip').forEach((x) => x.classList.toggle('sel', x.textContent === $('tname').value.trim())); ready(); });
+let pickN = '';
+const ready = () => { $('start').disabled = !(pickT && pickN); };
+['الأبطال', 'نيوم', 'الفاروق', 'فريده'].forEach((nm) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nchip'; b.textContent = nm; b.addEventListener('click', () => { pickN = nm; document.querySelectorAll('.nchip').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); ready(); }); $('names').appendChild(b); });
 $('start').addEventListener('click', () => {
-  S = { team: pickT, name: $('tname').value.trim().slice(0, 20), stage: 0, start: Date.now(), end: 0 }; save(); send(); show();
+  S = { team: pickT, name: pickN, stage: 0, start: Date.now(), end: 0 }; save(); send(); show();
 });
 let rz = 0;
 $('reset').addEventListener('click', () => {

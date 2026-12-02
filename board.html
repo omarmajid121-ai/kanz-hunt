@@ -131,7 +131,7 @@ function history() {
 function listen() {
   try {
     const es = new EventSource(NTFY + '/sse');
-    es.onopen = () => online(true);
+    es.onopen = () => { online(true); history(); };
     es.onmessage = (e) => parse(e.data);
     es.onerror = () => online(false);
   } catch (e) { online(false); }
