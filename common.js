@@ -1,6 +1,6 @@
-const NTFY = 'https://ntfy.sh/shi-kanz-d4-b8w3n5k1rv';
-const STATIONS = ['ابحث', 'صوّر', 'ترجم', 'لخّص', 'صمّم', 'أرسل', 'اعرض'];
-const PTS = [10, 10, 10, 15, 25, 10, 20];
+const NTFY = 'https://ntfy.sh/shi-kanz-d4-m4t7c2h9qs';
+const STATIONS = ['ابحث', 'صوّر', 'ترجم', 'لخّص', 'صمّم', 'أرسل'];
+const PTS = [10, 10, 15, 15, 30, 20];
 const TEAM_COLORS = { 1: '#19B5A5', 2: '#FF6B5E', 3: '#8E7CFF', 4: '#FFC83D' };
 /* the first team to finish a station gets its full points, the second 80%, the third 60%, the fourth 40% */
 const MULT = [1, 0.8, 0.6, 0.4];

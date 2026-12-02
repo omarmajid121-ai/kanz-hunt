@@ -116,6 +116,22 @@ input:focus-visible,button:focus-visible{outline:5px solid var(--sun);outline-of
 .finals{display:flex;justify-content:center;gap:clamp(16px,5vw,60px);flex-wrap:wrap;margin:10px 0}
 .finals div{text-align:center;font-weight:800}
 .finals b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(60px,10vw,110px);color:var(--coral);line-height:1.1;direction:ltr}
+.evalbox{background:#fff;border-radius:22px;padding:clamp(16px,2.6vw,28px);margin:16px 0}
+.evalbox h3{font-family:var(--display);font-weight:400;font-size:clamp(30px,4.4vw,48px);margin:0 0 4px;line-height:1.2}
+.evalbox p{margin:0 0 12px;font-weight:700}
+.evalbox input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.pickfile{display:block;text-align:center;font-family:var(--display);font-size:clamp(30px,4.2vw,44px);padding:14px;min-height:76px;border-radius:20px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 6px 0 #b33f35}
+.evalbox input:focus-visible+#evalout,.pickfile:focus-within{outline:5px solid var(--sun)}
+#evalout{margin-top:14px;font-weight:800}
+.evalscore{text-align:center}
+.evalscore b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(56px,9vw,100px);color:var(--sea);line-height:1.1;direction:ltr}
+.evalwarn{color:#C8372B}
+.evalrows{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.evalrows li{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:14px;padding:10px 14px;font-size:clamp(18px,2.4vw,26px);line-height:1.35}
+.evalrows i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-style:normal;color:#fff;background:#C8372B}
+.evalrows li.yes i{background:#1E9E62}
+.evalrows span{flex:1}
+.evalrows em{flex:none;font-style:normal;direction:ltr}
 .center{text-align:center;font-weight:800;font-size:clamp(24px,3.4vw,36px)}
 @media (max-width:520px){.how{grid-template-columns:1fr}.worth{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -133,7 +149,7 @@ input:focus-visible,button:focus-visible{outline:5px solid var(--sun);outline-of
       <li><b>ابحث</b><span>عن ورقتك المخبأة</span></li>
       <li><b>اكتب الرمز</b><span>المكتوب على الورقة</span></li>
       <li><b>صوّر وترجم ولخّص</b><span>مع ChatGPT</span></li>
-      <li><b>صمّم وأرسل واعرض</b><span>الأسرع يأخذ نقاطاً أكثر</span></li>
+      <li><b>صمّم وأرسل</b><span>الأسرع يأخذ نقاطاً أكثر</span></li>
     </ol>
     <h2 class="pickh">اختر رقم ورقتك</h2>
     <div class="tiles" id="tiles"></div>
@@ -157,11 +173,13 @@ input:focus-visible,button:focus-visible{outline:5px solid var(--sun);outline-of
 </main>
 <div id="pass" class="hidden"><div id="passt"></div></div>
 
-<script src="common.js?v=5"></script>
+<script src="common.js?v=7"></script>
+<script src="eval.js?v=2"></script>
 <script>
 const CODES = { 1: '2841', 2: '5073', 3: '9164', 4: '3728' };
 const NAMES = ['الأبطال', 'نيوم', 'الفاروق', 'فريده'];
 const EMAIL = 'Omar26.shi@gmail.com';
+const TOPICS = { 1: 'كشف الاحتيال الإلكتروني', 2: 'الإسعافات الأولية في البيت', 3: 'تخطيط ميزانية الشهر', 4: 'استئجار شقة' };
 const IC = {
   find: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>',
   cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/>',
@@ -179,8 +197,7 @@ function stages(t, name) {
     { ic: 'lang', h: 'ترجم', p: 'من الإنجليزية إلى العربية', steps: ['اكتب الطلب في نفس المحادثة', 'اقرأ الترجمة'], say: ['ترجم إلى العربية. ترجمة بسيطة.'], tips: ['لم تفهم كلمة؟ اكتب: اشرح ببساطة'] },
     { ic: 'list', h: 'لخّص', p: 'أهم 5 أفكار', steps: ['اطلب الملخص', 'تأكد: 5 نقاط واضحة'], say: ['لخّص في 5 نقاط. اشرح ببساطة.', 'ما أهم 3 أفكار؟'], tips: ['قصير', 'واضح', 'بكلماتنا'] },
     { ic: 'slide', h: 'صمّم', p: 'عرض احترافي في Canva', steps: ['اطلب العرض من Canva', 'افتحه وراجع العربية', 'اطلب تعديلاً واحداً'], say: ['Canva عرض 5 شرائح عن هذا الملخص. عنوان واضح. 3 نقاط في كل شريحة. صورة كبيرة. لونان.'], tips: ['عنوان واضح', '3 نقاط فقط', 'صورة كبيرة', 'لونان', 'اسم الفريق'] },
-    { ic: 'mail', h: 'أرسل', p: 'إلى بريد المدرب', steps: ['انسخ رابط العرض', 'اطلب من ChatGPT إرسال البريد', 'اقرأه ثم اضغط إرسال'], say: ['أرسل بريداً إلى ' + EMAIL + '. العنوان: عرض فريق ' + name + '. مع رابط العرض.'], tips: [EMAIL] },
-    { ic: 'mic', h: 'اعرض', p: 'واحد من الفريق يعرض', steps: ['اختاروا من يعرض', 'تدرّبوا مرة واحدة', 'الوقت: 3 دقائق'], say: [], tips: ['كل الشرائح', 'بهدوء', 'سؤال من المدرب'] },
+    { ic: 'mail', h: 'أرسل', p: 'بريد رسمي والعرض مرفق', steps: ['نزّل العرض من Canva: ملف PPTX أو PDF', 'اطلب من ChatGPT كتابة البريد', 'افتح البريد: الصق النص وأرفق الملف', 'اقرأه ثم اضغط إرسال'], say: ['اكتب بريداً رسمياً إلى ' + EMAIL + '. الموضوع: عرض فريق ' + name + '. نرسل عرضنا عن ' + TOPICS[t] + ' في 5 شرائح. الملف مرفق.', 'اختصر. أسلوب رسمي ومهذب.'], tips: ['الموضوع', 'التحية', 'ماذا نرسل', 'الملف مرفق', 'الشكر', 'اسم الفريق', 'بدون رابط: ملف مرفق'] },
   ];
 }
 
@@ -189,18 +206,18 @@ const $ = (id) => document.getElementById(id);
 let DEV = ''; try { DEV = localStorage.getItem('kanzdev') || ''; } catch (e) {}
 if (!DEV) { DEV = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem('kanzdev', DEV); } catch (e) {} }
 let S = { team: 0, name: '', stage: 0, start: 0, end: 0, done: [] };
-try { const x = JSON.parse(localStorage.getItem('kanz') || 'null'); if (x && x.team) S = x; } catch (e) {}
+try { const x = JSON.parse(localStorage.getItem('kanz6') || 'null'); if (x && x.team) S = x; } catch (e) {}
 if (!Array.isArray(S.done)) S.done = [];
 /* finish times of the other papers, read from the relay; used to rank this team at each station */
 let OTHERS = {};
 const myTable = () => Object.assign({}, OTHERS, { [S.team]: S.done });
 const myTotal = () => totalPoints(myTable(), S.team);
 function takeTable(res) { if (!res) return; OTHERS = {}; Object.keys(res.table).forEach((t) => { if (Number(t) !== S.team) OTHERS[t] = res.table[t]; }); }
-const save = () => { try { localStorage.setItem('kanz', JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem('kanz6', JSON.stringify(S)); } catch (e) {} };
 let lastSend = 0;
 function send(extra) {
   if (!S.team) return; lastSend = Date.now();
-  try { fetch(NTFY, { method: 'POST', body: JSON.stringify(Object.assign({ k: 'kanz', d: DEV, t: S.team, n: S.name, s: S.stage, st: S.start, en: S.end, dn: S.done, ts: Date.now() }, extra || {})) }).catch(() => {}); } catch (e) {}
+  try { fetch(NTFY, { method: 'POST', body: JSON.stringify(Object.assign({ k: 'kanz', d: DEV, t: S.team, n: S.name, s: S.stage, st: S.start, en: S.end, dn: S.done, q: S.q == null ? -1 : S.q, ts: Date.now() }, extra || {})) }).catch(() => {}); } catch (e) {}
 }
 
 /* pick screen */
@@ -263,8 +280,9 @@ function render() {
   if (S.stage >= L.length) {
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = '<div class="trophy"><svg viewBox="0 0 64 64"><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#FFC83D" stroke="#0B2233" stroke-width="3"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" fill="none" stroke="#0B2233" stroke-width="3"/><path d="M26 38h12v8H26zM20 46h24v8H20z" fill="#FF6B5E" stroke="#0B2233" stroke-width="3"/></svg></div>'
-      + '<div class="head" style="justify-content:center"><h2>وصلتم إلى الكنز!</h2></div><div class="finals"><div><b id="ftot"></b>نقطة</div><div><b id="ftime"></b>الوقت</div></div><p class="center">ارفعوا أيديكم للمدرب</p>';
-    box.appendChild(c); $('ftot').textContent = myTotal(); $('ftime').textContent = fmt((S.end || Date.now()) - S.start); return;
+      + '<div class="head" style="justify-content:center"><h2>وصلتم إلى الكنز!</h2></div><div class="finals"><div><b id="ftot"></b>نقطة</div><div><b id="ftime"></b>الوقت</div></div>'
+      + '<div class="evalbox"><h3>المرحلة الأخيرة: قيّم عرضك</h3><p>نزّل العرض من Canva بصيغة PPTX (الأفضل) أو PDF ثم ارفعه هنا.</p><label class="pickfile" for="deck">اختر ملف العرض</label><input type="file" id="deck" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"><div id="evalout" role="status"></div></div><p class="center">ارفعوا أيديكم للمدرب. العرض أمام الجميع مع المدرب.</p>';
+    box.appendChild(c); wireEval(); $('ftot').textContent = myTotal(); $('ftime').textContent = fmt((S.end || Date.now()) - S.start); return;
   }
   const st = L[S.stage];
   const c = document.createElement('div'); c.className = 'card';
@@ -290,8 +308,27 @@ function render() {
     c.appendChild(d);
   }
   const tp = document.createElement('div'); tp.className = 'tips'; st.tips.forEach((x) => { const s = document.createElement('span'); s.textContent = x; tp.appendChild(s); }); c.appendChild(tp);
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'next'; b.textContent = S.stage === L.length - 1 ? 'عرضنا! انتهينا' : 'انتهينا من هذه المحطة'; b.addEventListener('click', advance); c.appendChild(b);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'next'; b.textContent = S.stage === L.length - 1 ? 'أرسلنا البريد! انتهينا' : 'انتهينا من هذه المحطة'; b.addEventListener('click', advance); c.appendChild(b);
   box.appendChild(c);
+}
+
+function showEval(r) {
+  const out = $('evalout'); if (!out) return; out.innerHTML = '';
+  const big = document.createElement('div'); big.className = 'evalscore'; big.innerHTML = '<b></b><span></span>'; big.querySelector('b').textContent = r.total + ' / 100'; big.querySelector('span').textContent = 'المحتوى ' + r.content + ' من 50. التصميم ' + r.design + ' من 50.'; out.appendChild(big);
+  if (r.unreadable) { const w = document.createElement('p'); w.className = 'evalwarn'; w.textContent = 'لم نستطع قراءة النص من هذا الملف. نزّل العرض من Canva بصيغة PPTX وارفعه مرة ثانية.'; out.appendChild(w); }
+  const ul = document.createElement('ul'); ul.className = 'evalrows';
+  r.rows.forEach((x) => { const li = document.createElement('li'); li.className = x.ok ? 'yes' : 'no'; const a = document.createElement('i'); a.textContent = x.ok ? '✓' : '✗'; const t = document.createElement('span'); t.textContent = x.group + ': ' + x.label; const p = document.createElement('em'); p.textContent = x.got + ' / ' + x.max; li.appendChild(a); li.appendChild(t); li.appendChild(p); ul.appendChild(li); });
+  out.appendChild(ul);
+}
+function wireEval() {
+  const inp = $('deck'); if (!inp) return;
+  if (S.ev) showEval(S.ev);
+  inp.addEventListener('change', () => {
+    const f = inp.files && inp.files[0]; if (!f) return; const out = $('evalout'); out.textContent = 'جاري الفحص...';
+    gradeFile(f, S.team, S.name).then((r) => { S.ev = r; S.q = r.total; save(); send(); showEval(r); confetti($('fx'), 1800); })
+      .catch((e) => { out.textContent = e && e.message === 'type' ? 'الملف يجب أن يكون PDF أو PPTX.' : 'لم نستطع فتح الملف. جرّب مرة ثانية أو نزّله بصيغة PPTX.'; });
+    inp.value = '';
+  });
 }
 
 function advance() {

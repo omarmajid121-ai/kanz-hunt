@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: full-screen board for the hall; four team lanes, seven stations, then points and time */
+  /* layout: full-screen board for the hall; four team lanes, six stations, then points and time */
   --ink:#0B2233; --deep:#123A52; --sea:#19B5A5; --sun:#FFC83D; --coral:#FF6B5E; --paper:#FFF8EC;
-  --cols:21vw repeat(7,1fr) 11vw 11vw;
+  --cols:21vw repeat(6,1fr) 11vw 11vw;
   --display:"Lalezar","Tajawal",system-ui,sans-serif; --body:"Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -59,21 +59,21 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <body>
 <canvas id="fx"></canvas>
 <header>
-  <div><h1>رحلة الكنز</h1><p class="desc">7 محطات. الأول في كل محطة يأخذ النقاط كاملة، ثم 80% ثم 60% ثم 40%</p></div>
+  <div><h1>رحلة الكنز</h1><p class="desc">6 محطات. الأول في كل محطة يأخذ النقاط كاملة، ثم 80% ثم 60% ثم 40%</p></div>
   <div class="logo"><img src="logo.png" alt="الجمعية السعودية للإعاقة السمعية"></div>
   <div class="right"><span id="net">غير متصل</span><span class="dot" id="dot"></span><button id="reset" type="button">تصفير</button></div>
 </header>
 <div class="names" id="names"></div>
 <div id="lanes"></div>
 
-<script src="common.js?v=5"></script>
+<script src="common.js?v=7"></script>
 <script>
 const N = STATIONS.length;
 const blank = (n, ts) => ({ t: n, d: '', n: '', s: -1, st: 0, en: 0, dn: [], ts: ts || 0 });
 const T = {}, B = { 1: 0, 2: 0, 3: 0, 4: 0 }; let lastReset = 0;
 [1, 2, 3, 4].forEach((n) => { T[n] = blank(n); });
-try { const x = JSON.parse(localStorage.getItem('kanzboard3') || 'null'); if (x) { [1, 2, 3, 4].forEach((n) => { if (x.T && x.T[n]) T[n] = x.T[n]; if (!Array.isArray(T[n].dn)) T[n].dn = []; if (x.B) B[n] = Number(x.B[n]) || 0; }); lastReset = Number(x.r) || 0; } } catch (e) {}
-const save = () => { try { localStorage.setItem('kanzboard3', JSON.stringify({ T, B, r: lastReset })); } catch (e) {} };
+try { const x = JSON.parse(localStorage.getItem('kanzboard4') || 'null'); if (x) { [1, 2, 3, 4].forEach((n) => { if (x.T && x.T[n]) T[n] = x.T[n]; if (!Array.isArray(T[n].dn)) T[n].dn = []; if (x.B) B[n] = Number(x.B[n]) || 0; }); lastReset = Number(x.r) || 0; } } catch (e) {}
+const save = () => { try { localStorage.setItem('kanzboard4', JSON.stringify({ T, B, r: lastReset })); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
 const table = () => ({ 1: T[1].dn, 2: T[2].dn, 3: T[3].dn, 4: T[4].dn });
 const total = (n) => totalPoints(table(), n) + B[n];
@@ -120,7 +120,7 @@ function apply(m) {
   const before = x.s;
   const s = Math.max(0, Math.min(N, Number(m.s) || 0));
   const dn = (Array.isArray(m.dn) ? m.dn.map(Number) : (x.dn || []).slice()).slice(0, s); for (let i = 0; i < s; i++) if (!dn[i]) dn[i] = ts;
-  T[m.t] = { t: m.t, d: String(m.d || ''), n: String(m.n || '').slice(0, 20), s, st: Number(m.st) || Date.now(), en: Number(m.en) || 0, dn, ts };
+  T[m.t] = { t: m.t, d: String(m.d || ''), n: String(m.n || '').slice(0, 20), s, st: Number(m.st) || Date.now(), en: Number(m.en) || 0, dn, q: Number(m.q) >= 0 ? Math.min(100, Number(m.q)) : -1, ts };
   save(); draw(); if (T[m.t].s > before && before >= 0) confetti($('fx'), T[m.t].s >= N ? 4500 : 1500);
 }
 function draw() {
@@ -128,7 +128,7 @@ function draw() {
   [1, 2, 3, 4].forEach((n) => {
     const x = T[n], e = el[n];
     e.name.textContent = x.n || 'الورقة ' + n;
-    e.sub.textContent = x.s < 0 ? 'لم يبدأ' : x.s >= N ? 'وصل إلى الكنز' : 'الآن: ' + STATIONS[x.s];
+    e.sub.textContent = x.s < 0 ? 'لم يبدأ' : x.s >= N ? (x.q >= 0 ? 'جودة العرض: ' + x.q + ' من 100' : 'وصل إلى الكنز') : 'الآن: ' + STATIONS[x.s];
     e.sub.className = x.s < 0 ? 'wait' : '';
     e.nodes.forEach((d, i) => { d.className = 'node' + (i < x.s ? ' done' : i === x.s ? ' now' : ''); d.textContent = i < x.s ? stationPoints(table(), n, i) : i + 1; d.style.background = i < x.s ? TEAM_COLORS[n] : ''; d.style.borderColor = i < x.s ? TEAM_COLORS[n] : ''; });
     e.score.textContent = total(n);
