@@ -2,10 +2,15 @@ const NTFY = 'https://ntfy.sh/shi-kanz-d4-b8w3n5k1rv';
 const STATIONS = ['ابحث', 'صوّر', 'ترجم', 'لخّص', 'صمّم', 'أرسل', 'اعرض'];
 const PTS = [10, 10, 10, 15, 25, 10, 20];
 const TEAM_COLORS = { 1: '#19B5A5', 2: '#FF6B5E', 3: '#8E7CFF', 4: '#FFC83D' };
-const score = (s) => PTS.slice(0, Math.max(0, s)).reduce((a, b) => a + b, 0);
+/* the first team to finish a station gets its full points, the second 80%, the third 60%, the fourth 40% */
+const MULT = [1, 0.8, 0.6, 0.4];
+function stationRank(table, t, i) { const mine = table[t] && table[t][i]; if (!mine) return 0; let r = 1; [1, 2, 3, 4].forEach((o) => { if (o !== t && table[o] && table[o][i] && table[o][i] < mine) r++; }); return r; }
+function stationPoints(table, t, i) { const r = stationRank(table, t, i); return r ? Math.round(PTS[i] * MULT[r - 1]) : 0; }
+function totalPoints(table, t) { return PTS.reduce((a, _, i) => a + stationPoints(table, t, i), 0); }
 function fmt(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-/* reads the relay: who holds each paper since the last board reset. Resolves null if the relay cannot be reached. */
-function fetchOwners(ms) {
+/* reads the relay: who holds each paper since the last board reset, and when each paper finished each station.
+   Resolves null if the relay cannot be reached. */
+function fetchRelay(ms) {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(null), ms || 3000);
     try {
@@ -13,15 +18,15 @@ function fetchOwners(ms) {
         const msgs = [];
         txt.split('\n').forEach((ln) => { try { const o = JSON.parse(ln); if (o.event === 'message') msgs.push(JSON.parse(o.message)); } catch (e) {} });
         msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        let own = {};
+        let own = {}, table = {};
         msgs.forEach((m) => {
-          if (m.k === 'kanz-reset') own = {};
+          if (m.k === 'kanz-reset') { own = {}; table = {}; }
           else if (m.k === 'kanz' && m.t >= 1 && m.t <= 4) {
-            if (m.rel) { if (own[m.t] && own[m.t].d === m.d) delete own[m.t]; }
-            else if (!own[m.t]) own[m.t] = { d: m.d, n: m.n };
+            if (m.rel) { if (own[m.t] && own[m.t].d === m.d) { delete own[m.t]; delete table[m.t]; } }
+            else { if (!own[m.t]) own[m.t] = { d: m.d, n: m.n }; if (own[m.t].d === m.d) table[m.t] = Array.isArray(m.dn) ? m.dn.map(Number) : []; }
           }
         });
-        clearTimeout(timer); resolve(own);
+        clearTimeout(timer); resolve({ own, table });
       }).catch(() => { clearTimeout(timer); resolve(null); });
     } catch (e) { clearTimeout(timer); resolve(null); }
   });

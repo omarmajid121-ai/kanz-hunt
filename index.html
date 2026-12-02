@@ -133,7 +133,7 @@ input:focus-visible,button:focus-visible{outline:5px solid var(--sun);outline-of
       <li><b>ابحث</b><span>عن ورقتك المخبأة</span></li>
       <li><b>اكتب الرمز</b><span>المكتوب على الورقة</span></li>
       <li><b>صوّر وترجم ولخّص</b><span>مع ChatGPT</span></li>
-      <li><b>صمّم وأرسل واعرض</b><span>واجمع 100 نقطة</span></li>
+      <li><b>صمّم وأرسل واعرض</b><span>الأسرع يأخذ نقاطاً أكثر</span></li>
     </ol>
     <h2 class="pickh">اختر رقم ورقتك</h2>
     <div class="tiles" id="tiles"></div>
@@ -157,7 +157,7 @@ input:focus-visible,button:focus-visible{outline:5px solid var(--sun);outline-of
 </main>
 <div id="pass" class="hidden"><div id="passt"></div></div>
 
-<script src="common.js"></script>
+<script src="common.js?v=5"></script>
 <script>
 const CODES = { 1: '2841', 2: '5073', 3: '9164', 4: '3728' };
 const NAMES = ['الأبطال', 'نيوم', 'الفاروق', 'فريده'];
@@ -188,13 +188,19 @@ function stages(t, name) {
 const $ = (id) => document.getElementById(id);
 let DEV = ''; try { DEV = localStorage.getItem('kanzdev') || ''; } catch (e) {}
 if (!DEV) { DEV = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem('kanzdev', DEV); } catch (e) {} }
-let S = { team: 0, name: '', stage: 0, start: 0, end: 0 };
+let S = { team: 0, name: '', stage: 0, start: 0, end: 0, done: [] };
 try { const x = JSON.parse(localStorage.getItem('kanz') || 'null'); if (x && x.team) S = x; } catch (e) {}
+if (!Array.isArray(S.done)) S.done = [];
+/* finish times of the other papers, read from the relay; used to rank this team at each station */
+let OTHERS = {};
+const myTable = () => Object.assign({}, OTHERS, { [S.team]: S.done });
+const myTotal = () => totalPoints(myTable(), S.team);
+function takeTable(res) { if (!res) return; OTHERS = {}; Object.keys(res.table).forEach((t) => { if (Number(t) !== S.team) OTHERS[t] = res.table[t]; }); }
 const save = () => { try { localStorage.setItem('kanz', JSON.stringify(S)); } catch (e) {} };
 let lastSend = 0;
 function send(extra) {
   if (!S.team) return; lastSend = Date.now();
-  try { fetch(NTFY, { method: 'POST', body: JSON.stringify(Object.assign({ k: 'kanz', d: DEV, t: S.team, n: S.name, s: S.stage, st: S.start, en: S.end, ts: Date.now() }, extra || {})) }).catch(() => {}); } catch (e) {}
+  try { fetch(NTFY, { method: 'POST', body: JSON.stringify(Object.assign({ k: 'kanz', d: DEV, t: S.team, n: S.name, s: S.stage, st: S.start, en: S.end, dn: S.done, ts: Date.now() }, extra || {})) }).catch(() => {}); } catch (e) {}
 }
 
 /* pick screen */
@@ -212,8 +218,9 @@ NAMES.forEach((nm) => {
   b.addEventListener('click', () => { pickN = nm; Object.values(chips).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); $('warn').textContent = ''; ready(); });
   $('names').appendChild(b); chips[nm] = b;
 });
-function markTaken(own) {
-  if (!own) return { papers: [], names: [] };
+function markTaken(res) {
+  if (!res) return { papers: [], names: [] };
+  const own = res.own;
   const papers = [], names = [];
   Object.keys(own).forEach((t) => { if (own[t].d !== DEV) { papers.push(Number(t)); names.push(own[t].n); } });
   [1, 2, 3, 4].forEach((n) => { const off = papers.includes(n); tiles[n].disabled = off; tiles[n].querySelector('small').textContent = off ? 'اختارها فريق آخر' : 'الورقة ' + n; if (off && pickT === n) { pickT = 0; tiles[n].classList.remove('sel'); } });
@@ -222,16 +229,16 @@ function markTaken(own) {
 }
 $('start').addEventListener('click', () => {
   $('start').disabled = true; $('warn').textContent = '';
-  fetchOwners(3000).then((own) => {
-    const tk = markTaken(own);
+  fetchRelay(3000).then((res) => {
+    const tk = markTaken(res);
     if (tk.papers.includes(pickT) || !pickT) { $('warn').textContent = 'هذه الورقة اختارها فريق آخر. اختر رقم ورقتك الصحيح.'; return; }
     if (tk.names.includes(pickN) || !pickN) { $('warn').textContent = 'هذا الاسم اختاره فريق آخر. اختر اسم فريقك.'; return; }
-    S = { team: pickT, name: pickN, stage: 0, start: Date.now(), end: 0 }; save(); send(); show();
+    S = { team: pickT, name: pickN, stage: 0, start: Date.now(), end: 0, done: [] }; takeTable(res); save(); send(); show(); listenReset();
   });
 });
 let rz = 0;
 $('reset').addEventListener('click', () => {
-  if (Date.now() - rz < 3000) { send({ rel: true }); S = { team: 0, name: '', stage: 0, start: 0, end: 0 }; save(); setTimeout(() => location.reload(), 500); }
+  if (Date.now() - rz < 3000) { send({ rel: true }); S = { team: 0, name: '', stage: 0, start: 0, end: 0, done: [] }; save(); setTimeout(() => location.reload(), 500); }
   else { rz = Date.now(); $('reset').textContent = 'اضغط مرة ثانية للتأكيد'; setTimeout(() => { $('reset').textContent = 'بداية جديدة'; }, 3000); }
 });
 
@@ -239,13 +246,13 @@ function show() {
   if (!S.team) { $('pick').classList.remove('hidden'); $('play').classList.add('hidden'); return; }
   $('pick').classList.add('hidden'); $('play').classList.remove('hidden');
   document.documentElement.style.setProperty('--team', TEAM_COLORS[S.team]);
-  $('cnum').textContent = S.team; $('cname').textContent = S.name; $('pts').textContent = score(S.stage);
+  $('cnum').textContent = S.team; $('cname').textContent = S.name; $('pts').textContent = myTotal();
   const tr = $('track'); tr.innerHTML = '';
   STATIONS.forEach((nm, i) => {
     const d = document.createElement('div'); d.className = 'st' + (i < S.stage ? ' done' : i === S.stage ? ' now' : '');
     d.innerHTML = '<i>' + (i < S.stage ? '✓' : i + 1) + '</i>';
     const s = document.createElement('span'); s.textContent = nm; d.appendChild(s);
-    const e = document.createElement('em'); e.textContent = '+' + PTS[i]; d.appendChild(e); tr.appendChild(d);
+    const e = document.createElement('em'); e.textContent = i < S.stage ? '+' + stationPoints(myTable(), S.team, i) : '+' + PTS[i]; d.appendChild(e); tr.appendChild(d);
   });
   render();
 }
@@ -257,11 +264,11 @@ function render() {
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = '<div class="trophy"><svg viewBox="0 0 64 64"><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#FFC83D" stroke="#0B2233" stroke-width="3"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" fill="none" stroke="#0B2233" stroke-width="3"/><path d="M26 38h12v8H26zM20 46h24v8H20z" fill="#FF6B5E" stroke="#0B2233" stroke-width="3"/></svg></div>'
       + '<div class="head" style="justify-content:center"><h2>وصلتم إلى الكنز!</h2></div><div class="finals"><div><b id="ftot"></b>نقطة</div><div><b id="ftime"></b>الوقت</div></div><p class="center">ارفعوا أيديكم للمدرب</p>';
-    box.appendChild(c); $('ftot').textContent = score(S.stage); $('ftime').textContent = fmt((S.end || Date.now()) - S.start); return;
+    box.appendChild(c); $('ftot').textContent = myTotal(); $('ftime').textContent = fmt((S.end || Date.now()) - S.start); return;
   }
   const st = L[S.stage];
   const c = document.createElement('div'); c.className = 'card';
-  c.innerHTML = '<div class="head"><div class="badge">' + svg(st.ic) + '</div><div><h2></h2><p></p></div><div class="worth"><b></b>نقطة</div></div>';
+  c.innerHTML = '<div class="head"><div class="badge">' + svg(st.ic) + '</div><div><h2></h2><p></p></div><div class="worth"><b></b>للفريق الأول</div></div>';
   c.querySelector('h2').textContent = (S.stage + 1) + '. ' + st.h; c.querySelector('p').textContent = st.p; c.querySelector('.worth b').textContent = '+' + PTS[S.stage];
   if (S.stage === 0) {
     const ph = document.createElement('div'); ph.className = 'photo'; ph.innerHTML = '<img alt="صورة مكان الورقة" src="p' + S.team + '.jpg"><div class="radar"></div>'; c.appendChild(ph);
@@ -288,16 +295,22 @@ function render() {
 }
 
 function advance() {
-  const passed = S.stage; S.stage += 1; if (S.stage >= STATIONS.length) S.end = Date.now(); save(); send();
+  const passed = S.stage, now = Date.now(); S.done[passed] = now; S.stage += 1; if (S.stage >= STATIONS.length) S.end = now; save(); send({ ts: now });
   const d = $('passt'); d.textContent = 'المحطة ' + (passed + 1) + ' ✓';
-  const st = document.createElement('strong'); st.textContent = PTS[passed] + ' نقطة'; d.appendChild(st);
+  const st = document.createElement('strong'); d.appendChild(st);
   const sm = document.createElement('small'); sm.textContent = S.stage >= STATIONS.length ? 'أحسنتم!' : 'التالي: ' + STATIONS[S.stage]; d.appendChild(sm);
   $('pass').classList.remove('hidden'); confetti($('fx'), S.stage >= STATIONS.length ? 5000 : 1800);
-  setTimeout(() => { $('pass').classList.add('hidden'); show(); window.scrollTo(0, 0); }, 1700);
+  /* the rank at this station depends on the other teams, so read the relay before showing the points */
+  fetchRelay(2500).then((res) => {
+    takeTable(res);
+    const r = stationRank(myTable(), S.team, passed);
+    st.textContent = stationPoints(myTable(), S.team, passed) + ' نقطة: المركز ' + r + ' في هذه المحطة';
+    setTimeout(() => { $('pass').classList.add('hidden'); show(); window.scrollTo(0, 0); }, 1900);
+  });
 }
 
 setInterval(() => { if (S.team) $('clock').textContent = fmt((S.end || Date.now()) - S.start); }, 500);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastSend > 120000) send(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.team && Date.now() - lastSend > 120000) { lastSend = Date.now(); checkReset().then(() => { if (!wiped && S.team) send(); }); } });
 
 (function () {
   const cv = $('bg'), c = cv.getContext('2d'); let W, H, P;
@@ -314,8 +327,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
     if (!still) requestAnimationFrame(tick);
   })();
 })();
+/* the trainer's reset on the board also clears this device */
+let wiped = false;
+function wipe() { wiped = true; S = { team: 0, name: '', stage: 0, start: 0, end: 0, done: [] }; save(); location.reload(); }
+function onRelay(raw) { try { const o = JSON.parse(raw); if (o.event !== 'message') return; const m = JSON.parse(o.message); if (m.k === 'kanz-reset' && S.team && Number(m.ts) > S.start) wipe(); } catch (e) {} }
+let ES = null;
+function listenReset() { if (ES) return; try { ES = new EventSource(NTFY + '/sse'); ES.onmessage = (e) => onRelay(e.data); } catch (e) {} }
+/* resolves after looking for a trainer reset; the device reports its state only if it was not cleared */
+function checkReset() {
+  return new Promise((resolve) => {
+    if (!S.team) return resolve();
+    const timer = setTimeout(resolve, 3000);
+    try { fetch(NTFY + '/json?poll=1&since=5h').then((r) => r.text()).then((t) => { t.split('\n').forEach((ln) => { if (ln.trim()) onRelay(ln); }); clearTimeout(timer); resolve(); }).catch(() => { clearTimeout(timer); resolve(); }); } catch (e) { clearTimeout(timer); resolve(); }
+  });
+}
 show();
-if (S.team) send(); else fetchOwners(3000).then(markTaken);
+if (S.team) { listenReset(); checkReset().then(() => { if (!wiped && S.team) { send(); fetchRelay(3000).then((res) => { takeTable(res); show(); }); } }); }
+else fetchRelay(3000).then(markTaken);
 </script>
 </body>
 </html>

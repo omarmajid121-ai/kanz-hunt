@@ -59,23 +59,24 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <body>
 <canvas id="fx"></canvas>
 <header>
-  <div><h1>رحلة الكنز</h1><p class="desc">من ورقة مخبأة إلى عرض احترافي: 7 محطات و100 نقطة</p></div>
+  <div><h1>رحلة الكنز</h1><p class="desc">7 محطات. الأول في كل محطة يأخذ النقاط كاملة، ثم 80% ثم 60% ثم 40%</p></div>
   <div class="logo"><img src="logo.png" alt="الجمعية السعودية للإعاقة السمعية"></div>
   <div class="right"><span id="net">غير متصل</span><span class="dot" id="dot"></span><button id="reset" type="button">تصفير</button></div>
 </header>
 <div class="names" id="names"></div>
 <div id="lanes"></div>
 
-<script src="common.js"></script>
+<script src="common.js?v=5"></script>
 <script>
 const N = STATIONS.length;
-const blank = (n, ts) => ({ t: n, d: '', n: '', s: -1, st: 0, en: 0, ts: ts || 0 });
+const blank = (n, ts) => ({ t: n, d: '', n: '', s: -1, st: 0, en: 0, dn: [], ts: ts || 0 });
 const T = {}, B = { 1: 0, 2: 0, 3: 0, 4: 0 }; let lastReset = 0;
 [1, 2, 3, 4].forEach((n) => { T[n] = blank(n); });
-try { const x = JSON.parse(localStorage.getItem('kanzboard2') || 'null'); if (x) { [1, 2, 3, 4].forEach((n) => { if (x.T && x.T[n]) T[n] = x.T[n]; if (x.B) B[n] = Number(x.B[n]) || 0; }); lastReset = Number(x.r) || 0; } } catch (e) {}
-const save = () => { try { localStorage.setItem('kanzboard2', JSON.stringify({ T, B, r: lastReset })); } catch (e) {} };
+try { const x = JSON.parse(localStorage.getItem('kanzboard3') || 'null'); if (x) { [1, 2, 3, 4].forEach((n) => { if (x.T && x.T[n]) T[n] = x.T[n]; if (!Array.isArray(T[n].dn)) T[n].dn = []; if (x.B) B[n] = Number(x.B[n]) || 0; }); lastReset = Number(x.r) || 0; } } catch (e) {}
+const save = () => { try { localStorage.setItem('kanzboard3', JSON.stringify({ T, B, r: lastReset })); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
-const total = (n) => score(T[n].s) + B[n];
+const table = () => ({ 1: T[1].dn, 2: T[2].dn, 3: T[3].dn, 4: T[4].dn });
+const total = (n) => totalPoints(table(), n) + B[n];
 
 const nm = $('names'); nm.appendChild(document.createElement('span'));
 STATIONS.forEach((s, i) => { const d = document.createElement('span'); d.textContent = s; const p = document.createElement('small'); p.textContent = '+' + PTS[i]; d.appendChild(p); nm.appendChild(d); });
@@ -102,7 +103,7 @@ const el = {};
 function manual(n, d) {
   const x = T[n]; const before = x.s;
   x.s = Math.max(0, Math.min(N, (x.s < 0 ? 0 : x.s) + d)); if (!x.st) x.st = Date.now();
-  x.en = x.s >= N ? (x.en || Date.now()) : 0; x.ts = Date.now(); save(); draw(); if (x.s > before && x.s >= N) confetti($('fx'), 4000);
+  x.en = x.s >= N ? (x.en || Date.now()) : 0; x.ts = Date.now(); x.dn = (x.dn || []).slice(0, x.s); for (let i = 0; i < x.s; i++) if (!x.dn[i]) x.dn[i] = Date.now(); save(); draw(); if (x.s > before && x.s >= N) confetti($('fx'), 4000);
 }
 function bonus(n, d) { B[n] += d; save(); draw(); }
 function clearAll(ts) { [1, 2, 3, 4].forEach((n) => { T[n] = blank(n, ts); B[n] = 0; }); lastReset = ts; save(); draw(); }
@@ -117,7 +118,9 @@ function apply(m) {
   if (ts <= x.ts) return;
   if (m.rel) { T[m.t] = blank(m.t, ts); B[m.t] = 0; save(); draw(); return; }
   const before = x.s;
-  T[m.t] = { t: m.t, d: String(m.d || ''), n: String(m.n || '').slice(0, 20), s: Math.max(0, Math.min(N, Number(m.s) || 0)), st: Number(m.st) || Date.now(), en: Number(m.en) || 0, ts };
+  const s = Math.max(0, Math.min(N, Number(m.s) || 0));
+  const dn = (Array.isArray(m.dn) ? m.dn.map(Number) : (x.dn || []).slice()).slice(0, s); for (let i = 0; i < s; i++) if (!dn[i]) dn[i] = ts;
+  T[m.t] = { t: m.t, d: String(m.d || ''), n: String(m.n || '').slice(0, 20), s, st: Number(m.st) || Date.now(), en: Number(m.en) || 0, dn, ts };
   save(); draw(); if (T[m.t].s > before && before >= 0) confetti($('fx'), T[m.t].s >= N ? 4500 : 1500);
 }
 function draw() {
@@ -127,7 +130,7 @@ function draw() {
     e.name.textContent = x.n || 'الورقة ' + n;
     e.sub.textContent = x.s < 0 ? 'لم يبدأ' : x.s >= N ? 'وصل إلى الكنز' : 'الآن: ' + STATIONS[x.s];
     e.sub.className = x.s < 0 ? 'wait' : '';
-    e.nodes.forEach((d, i) => { d.className = 'node' + (i < x.s ? ' done' : i === x.s ? ' now' : ''); d.textContent = i < x.s ? '✓' : i + 1; d.style.background = i < x.s ? TEAM_COLORS[n] : ''; d.style.borderColor = i < x.s ? TEAM_COLORS[n] : ''; });
+    e.nodes.forEach((d, i) => { d.className = 'node' + (i < x.s ? ' done' : i === x.s ? ' now' : ''); d.textContent = i < x.s ? stationPoints(table(), n, i) : i + 1; d.style.background = i < x.s ? TEAM_COLORS[n] : ''; d.style.borderColor = i < x.s ? TEAM_COLORS[n] : ''; });
     e.score.textContent = total(n);
     const r = order.indexOf(n); e.rank.textContent = r < 0 || total(n) === 0 ? '' : 'المركز ' + (r + 1);
     e.lane.classList.toggle('lead', r === 0 && total(n) > 0);
