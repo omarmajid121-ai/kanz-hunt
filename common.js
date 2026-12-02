@@ -1,3 +1,4 @@
+const VERSION = '10';
 const NTFY = 'https://ntfy.sh/shi-kanz-d4-m4t7c2h9qs';
 const STATIONS = ['ابحث', 'صوّر', 'ترجم', 'لخّص', 'صمّم', 'أرسل'];
 const PTS = [10, 10, 15, 15, 30, 20];
@@ -42,3 +43,5 @@ function confetti(canvas, ms) {
     if (Date.now() < end) requestAnimationFrame(tick); else { c.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   })();
 }
+
+document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.ver').forEach((e) => { e.textContent = 'الإصدار ' + VERSION; }); });

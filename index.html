@@ -23,6 +23,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:18px 16px
 h1{font-family:var(--display);font-weight:400;font-size:clamp(56px,9vw,96px);line-height:1.1;margin:10px 0 0;text-align:center;color:var(--sun);text-shadow:0 4px 0 #b9860a,0 10px 24px rgba(0,0,0,.4);text-wrap:balance}
 .sub{text-align:center;font-weight:800;font-size:clamp(20px,2.8vw,30px);margin:6px 0 18px;color:#CFEDEA;text-wrap:balance}
 .hidden{display:none!important}
+.ver{text-align:center;margin:18px 0 0;font-weight:800;font-size:clamp(16px,2vw,20px);color:#9CC3D3}
 .logo{background:#fff;border-radius:18px;padding:10px 16px;margin:0 auto 6px;max-width:clamp(300px,45vw,460px)}
 .logo img{display:block;width:100%;max-width:100%}
 .how{list-style:none;counter-reset:h;margin:0 0 22px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -170,11 +171,12 @@ input:focus-visible,button:focus-visible{outline:5px solid var(--sun);outline-of
     <div id="stage"></div>
     <button class="back" id="reset">بداية جديدة</button>
   </section>
+  <p class="ver" id="ver"></p>
 </main>
 <div id="pass" class="hidden"><div id="passt"></div></div>
 
-<script src="common.js?v=9"></script>
-<script src="eval.js?v=2"></script>
+<script src="common.js?v=10"></script>
+<script src="eval.js?v=10"></script>
 <script>
 const CODES = { 1: '2841', 2: '5073', 3: '9164', 4: '3728' };
 const NAMES = ['الأبطال', 'نيوم', 'الفاروق', 'فريده'];

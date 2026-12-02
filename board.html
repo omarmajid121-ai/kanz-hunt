@@ -61,12 +61,12 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <header>
   <div><h1>رحلة الكنز</h1><p class="desc">6 محطات. الأول في كل محطة يأخذ النقاط كاملة، ثم 80% ثم 60% ثم 40%</p></div>
   <div class="logo"><img src="logo.png" alt="الجمعية السعودية للإعاقة السمعية"></div>
-  <div class="right"><span id="net">غير متصل</span><span class="dot" id="dot"></span><button id="reset" type="button">تصفير</button></div>
+  <div class="right"><span class="ver"></span><span id="net">غير متصل</span><span class="dot" id="dot"></span><button id="reset" type="button">تصفير</button></div>
 </header>
 <div class="names" id="names"></div>
 <div id="lanes"></div>
 
-<script src="common.js?v=8"></script>
+<script src="common.js?v=10"></script>
 <script>
 const N = STATIONS.length;
 const blank = (n, ts) => ({ t: n, d: '', n: '', s: -1, st: 0, en: 0, dn: [], ts: ts || 0 });
