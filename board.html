@@ -8,46 +8,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: full-screen board for the hall, four team lanes, seven stations each */
+  /* layout: full-screen board for the hall; four team lanes, seven stations, then points and time */
   --ink:#0B2233; --deep:#123A52; --sea:#19B5A5; --sun:#FFC83D; --coral:#FF6B5E; --paper:#FFF8EC;
+  --cols:21vw repeat(7,1fr) 11vw 11vw;
   --display:"Lalezar","Tajawal",system-ui,sans-serif; --body:"Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--ink);color:#fff;font-family:var(--body);display:flex;flex-direction:column;padding:2vh 2.5vw;gap:1.6vh;overflow:hidden}
+body{background:var(--ink);color:#fff;font-family:var(--body);display:flex;flex-direction:column;padding:2vh 2vw;gap:1.4vh;overflow:hidden}
 #fx{position:fixed;inset:0;z-index:50;pointer-events:none;display:none}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vh,72px);margin:0;color:var(--sun);text-shadow:0 4px 0 #b9860a}
-.logo{background:#fff;border-radius:1.6vh;padding:.8vh 1.2vw;height:8vh;flex:none}
-.logo img{display:block;height:100%;width:auto}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,6.4vh,76px);margin:0;line-height:1.05;color:var(--sun);text-shadow:0 4px 0 #b9860a}
 .desc{margin:0;font-weight:800;font-size:clamp(14px,2.4vh,26px);color:#CFEDEA}
-.right{display:flex;align-items:center;gap:14px;font-weight:800;font-size:clamp(14px,2vh,20px)}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--coral)}
+.logo{background:#fff;border-radius:1.6vh;padding:.8vh 1.2vw;height:9vh;flex:none}
+.logo img{display:block;height:100%;width:auto}
+.right{display:flex;align-items:center;gap:12px;font-weight:800;font-size:clamp(14px,2.1vh,22px)}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--coral);flex:none}
 .dot.on{background:#3EE08A;box-shadow:0 0 0 6px rgba(62,224,138,.2)}
 button{font:inherit;font-weight:800;cursor:pointer}
-#reset{background:none;border:2px solid #2C5B74;color:#9CC3D3;border-radius:999px;padding:4px 14px}
+#reset{background:none;border:2px solid #2C5B74;color:#9CC3D3;border-radius:999px;padding:6px 16px;min-height:40px}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
-.names{display:grid;grid-template-columns:22vw repeat(7,1fr) 12vw;gap:.6vw;align-items:end;font-weight:800;font-size:clamp(14px,2.4vh,26px);color:#9CC3D3;text-align:center}
-#lanes{flex:1;display:grid;grid-template-rows:repeat(4,1fr);gap:1.6vh;min-height:0}
-.lane{display:grid;grid-template-columns:22vw repeat(7,1fr) 12vw;gap:.6vw;align-items:center;background:var(--deep);border-radius:2.4vh;padding:0 1vw;position:relative;min-height:0;border:4px solid transparent;transition:border-color .3s}
+.names{display:grid;grid-template-columns:var(--cols);gap:.5vw;align-items:end;font-weight:800;font-size:clamp(15px,2.7vh,30px);color:#CFEDEA;text-align:center;padding:0 1vw;line-height:1.15}
+.names small{direction:ltr;unicode-bidi:isolate;display:block;font-size:.7em;color:var(--sun)}
+#lanes{flex:1;display:grid;grid-template-rows:repeat(4,1fr);gap:1.4vh;min-height:0}
+.lane{display:grid;grid-template-columns:var(--cols);gap:.5vw;align-items:center;background:var(--deep);border-radius:2.4vh;padding:0 1vw;position:relative;min-height:0;border:5px solid transparent;transition:border-color .3s}
 .lane.lead{border-color:var(--sun)}
 .who{display:flex;align-items:center;gap:1vw;min-width:0}
-.num{flex:none;display:grid;place-items:center;width:9vh;height:9vh;border-radius:2.2vh;font-family:var(--display);font-size:6.5vh;color:var(--ink);line-height:1}
+.num{flex:none;display:grid;place-items:center;width:10vh;height:10vh;border-radius:2.4vh;font-family:var(--display);font-size:7.4vh;color:var(--ink);line-height:1}
 .nm{min-width:0}
-.nm b{display:block;font-size:clamp(18px,3.6vh,40px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.nm small{display:block;font-size:clamp(13px,2.2vh,24px);font-weight:700;color:#CFEDEA}
+.nm b{display:block;font-size:clamp(20px,4.4vh,48px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.nm small{display:block;font-size:clamp(14px,2.6vh,28px);font-weight:700;color:#CFEDEA}
 .cell{display:grid;place-items:center;height:100%}
-.node{display:grid;place-items:center;width:7vh;height:7vh;border-radius:50%;background:#0F2F44;border:.5vh solid #2C5B74;font-family:var(--display);font-size:3.6vh;color:#5F8799;transition:all .4s}
+.node{display:grid;place-items:center;width:8.4vh;height:8.4vh;border-radius:50%;background:#0F2F44;border:.5vh solid #2C5B74;font-family:var(--display);font-size:4vh;color:#5F8799;transition:all .4s}
 .node.done{color:var(--ink);transform:scale(1.05)}
 .node.now{border-color:#fff;animation:pulse 1.2s ease-in-out infinite;color:#fff}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 0 0 1.6vh rgba(255,255,255,0)}}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--sun);color:var(--ink);border-radius:2vh;height:78%;font-weight:800;font-size:clamp(13px,2.2vh,22px);line-height:1.1}
+.score b{font-family:var(--display);font-weight:400;font-size:clamp(34px,7.4vh,84px);line-height:1;font-variant-numeric:tabular-nums}
 .end{display:flex;flex-direction:column;align-items:center;gap:.4vh}
-.time{font-family:var(--display);font-size:clamp(22px,4.6vh,54px);color:var(--sun);font-variant-numeric:tabular-nums;direction:ltr;line-height:1}
-.rank{font-weight:800;font-size:clamp(13px,2.2vh,24px);color:#CFEDEA}
-.ctl{position:absolute;left:.6vw;bottom:.4vh;display:flex;gap:6px;opacity:.25}
+.time{font-family:var(--display);font-size:clamp(24px,5vh,58px);color:var(--sun);font-variant-numeric:tabular-nums;direction:ltr;line-height:1}
+.rank{font-weight:800;font-size:clamp(14px,2.6vh,28px);color:#CFEDEA}
+.ctl{position:absolute;left:.5vw;bottom:.3vh;display:flex;gap:6px;opacity:.2}
 .ctl:hover,.ctl:focus-within{opacity:1}
-.ctl button{width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:18px;line-height:1}
+.ctl button{min-width:34px;height:34px;border-radius:999px;border:0;background:#fff;color:var(--ink);font-size:15px;line-height:1;padding:0 8px}
 .wait{color:#7FA6B8}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -55,7 +59,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <body>
 <canvas id="fx"></canvas>
 <header>
-  <div><h1>رحلة الكنز</h1><p class="desc">من ورقة مخبأة إلى عرض احترافي: 7 محطات لكل فريق</p></div>
+  <div><h1>رحلة الكنز</h1><p class="desc">من ورقة مخبأة إلى عرض احترافي: 7 محطات و100 نقطة</p></div>
   <div class="logo"><img src="logo.png" alt="الجمعية السعودية للإعاقة السمعية"></div>
   <div class="right"><span id="net">غير متصل</span><span class="dot" id="dot"></span><button id="reset" type="button">تصفير</button></div>
 </header>
@@ -65,14 +69,17 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <script src="common.js"></script>
 <script>
 const N = STATIONS.length;
-const T = {}; [1, 2, 3, 4].forEach((n) => { T[n] = { t: n, n: '', s: -1, st: 0, en: 0, ts: 0 }; });
-try { const x = JSON.parse(localStorage.getItem('kanzboard') || 'null'); if (x) [1, 2, 3, 4].forEach((n) => { if (x[n]) T[n] = x[n]; }); } catch (e) {}
-const save = () => { try { localStorage.setItem('kanzboard', JSON.stringify(T)); } catch (e) {} };
+const blank = (n, ts) => ({ t: n, d: '', n: '', s: -1, st: 0, en: 0, ts: ts || 0 });
+const T = {}, B = { 1: 0, 2: 0, 3: 0, 4: 0 }; let lastReset = 0;
+[1, 2, 3, 4].forEach((n) => { T[n] = blank(n); });
+try { const x = JSON.parse(localStorage.getItem('kanzboard2') || 'null'); if (x) { [1, 2, 3, 4].forEach((n) => { if (x.T && x.T[n]) T[n] = x.T[n]; if (x.B) B[n] = Number(x.B[n]) || 0; }); lastReset = Number(x.r) || 0; } } catch (e) {}
+const save = () => { try { localStorage.setItem('kanzboard2', JSON.stringify({ T, B, r: lastReset })); } catch (e) {} };
 const $ = (id) => document.getElementById(id);
+const total = (n) => score(T[n].s) + B[n];
 
 const nm = $('names'); nm.appendChild(document.createElement('span'));
-STATIONS.forEach((s) => { const d = document.createElement('span'); d.textContent = s; nm.appendChild(d); });
-const last = document.createElement('span'); last.textContent = 'الوقت'; nm.appendChild(last);
+STATIONS.forEach((s, i) => { const d = document.createElement('span'); d.textContent = s; const p = document.createElement('small'); p.textContent = '+' + PTS[i]; d.appendChild(p); nm.appendChild(d); });
+['النقاط', 'الوقت'].forEach((x) => { const d = document.createElement('span'); d.textContent = x; nm.appendChild(d); });
 
 const el = {};
 [1, 2, 3, 4].forEach((n) => {
@@ -82,14 +89,14 @@ const el = {};
   l.appendChild(who);
   const nodes = [];
   for (let i = 0; i < N; i++) { const c = document.createElement('div'); c.className = 'cell'; const d = document.createElement('div'); d.className = 'node'; d.textContent = i + 1; c.appendChild(d); l.appendChild(c); nodes.push(d); }
+  const sc = document.createElement('div'); sc.className = 'score'; sc.innerHTML = '<b>0</b>نقطة'; l.appendChild(sc);
   const end = document.createElement('div'); end.className = 'end'; end.innerHTML = '<div class="time">--:--</div><div class="rank"></div>'; l.appendChild(end);
   const ctl = document.createElement('div'); ctl.className = 'ctl';
-  const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'إرجاع الفريق ' + n + ' محطة');
-  const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'تقديم الفريق ' + n + ' محطة');
-  minus.addEventListener('click', () => manual(n, -1)); plus.addEventListener('click', () => manual(n, 1));
-  ctl.appendChild(minus); ctl.appendChild(plus); l.appendChild(ctl);
-  $('lanes').appendChild(l);
-  el[n] = { lane: l, name: who.querySelector('b'), sub: who.querySelector('small'), nodes, time: end.querySelector('.time'), rank: end.querySelector('.rank') };
+  [['−', 'إرجاع الورقة ' + n + ' محطة', () => manual(n, -1)], ['+', 'تقديم الورقة ' + n + ' محطة', () => manual(n, 1)], ['−5', 'خصم 5 نقاط من الورقة ' + n, () => bonus(n, -5)], ['+5', 'إضافة 5 نقاط للورقة ' + n, () => bonus(n, 5)]].forEach((x) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.setAttribute('aria-label', x[1]); b.addEventListener('click', x[2]); ctl.appendChild(b);
+  });
+  l.appendChild(ctl); $('lanes').appendChild(l);
+  el[n] = { lane: l, name: who.querySelector('b'), sub: who.querySelector('small'), nodes, score: sc.querySelector('b'), time: end.querySelector('.time'), rank: end.querySelector('.rank') };
 });
 
 function manual(n, d) {
@@ -97,36 +104,50 @@ function manual(n, d) {
   x.s = Math.max(0, Math.min(N, (x.s < 0 ? 0 : x.s) + d)); if (!x.st) x.st = Date.now();
   x.en = x.s >= N ? (x.en || Date.now()) : 0; x.ts = Date.now(); save(); draw(); if (x.s > before && x.s >= N) confetti($('fx'), 4000);
 }
+function bonus(n, d) { B[n] += d; save(); draw(); }
+function clearAll(ts) { [1, 2, 3, 4].forEach((n) => { T[n] = blank(n, ts); B[n] = 0; }); lastReset = ts; save(); draw(); }
 function apply(m) {
-  if (!m || m.k !== 'kanz' || !T[m.t]) return;
-  const x = T[m.t]; if (m.ts <= x.ts) return;
-  const before = x.s; T[m.t] = { t: m.t, n: String(m.n || '').slice(0, 20), s: Math.max(0, Math.min(N, Number(m.s) || 0)), st: Number(m.st) || Date.now(), en: Number(m.en) || 0, ts: Number(m.ts) || Date.now() };
+  if (!m) return;
+  if (m.k === 'kanz-reset') { if (Number(m.ts) > lastReset) clearAll(Number(m.ts)); return; }
+  if (m.k !== 'kanz' || !T[m.t]) return;
+  const ts = Number(m.ts) || 0; if (ts <= lastReset) return;
+  const x = T[m.t];
+  /* one device owns a paper until it lets go or the board is reset: a second device cannot overwrite it */
+  if (x.d && m.d && x.d !== m.d && x.s >= 0) return;
+  if (ts <= x.ts) return;
+  if (m.rel) { T[m.t] = blank(m.t, ts); B[m.t] = 0; save(); draw(); return; }
+  const before = x.s;
+  T[m.t] = { t: m.t, d: String(m.d || ''), n: String(m.n || '').slice(0, 20), s: Math.max(0, Math.min(N, Number(m.s) || 0)), st: Number(m.st) || Date.now(), en: Number(m.en) || 0, ts };
   save(); draw(); if (T[m.t].s > before && before >= 0) confetti($('fx'), T[m.t].s >= N ? 4500 : 1500);
 }
 function draw() {
-  const order = [1, 2, 3, 4].filter((n) => T[n].s >= 0).sort((a, b) => (T[b].s - T[a].s) || ((T[a].en || T[a].ts) - (T[b].en || T[b].ts)));
+  const order = [1, 2, 3, 4].filter((n) => T[n].s >= 0).sort((a, b) => (total(b) - total(a)) || ((T[a].en || T[a].ts) - (T[b].en || T[b].ts)));
   [1, 2, 3, 4].forEach((n) => {
     const x = T[n], e = el[n];
     e.name.textContent = x.n || 'الورقة ' + n;
     e.sub.textContent = x.s < 0 ? 'لم يبدأ' : x.s >= N ? 'وصل إلى الكنز' : 'الآن: ' + STATIONS[x.s];
     e.sub.className = x.s < 0 ? 'wait' : '';
     e.nodes.forEach((d, i) => { d.className = 'node' + (i < x.s ? ' done' : i === x.s ? ' now' : ''); d.textContent = i < x.s ? '✓' : i + 1; d.style.background = i < x.s ? TEAM_COLORS[n] : ''; d.style.borderColor = i < x.s ? TEAM_COLORS[n] : ''; });
-    const r = order.indexOf(n); e.rank.textContent = r < 0 || x.s === 0 ? '' : 'المركز ' + (r + 1);
-    e.lane.classList.toggle('lead', r === 0 && x.s > 0);
+    e.score.textContent = total(n);
+    const r = order.indexOf(n); e.rank.textContent = r < 0 || total(n) === 0 ? '' : 'المركز ' + (r + 1);
+    e.lane.classList.toggle('lead', r === 0 && total(n) > 0);
   });
 }
 setInterval(() => { [1, 2, 3, 4].forEach((n) => { const x = T[n]; el[n].time.textContent = x.s < 0 || !x.st ? '--:--' : fmt((x.en || Date.now()) - x.st); }); }, 500);
 
 let rz = 0;
 $('reset').addEventListener('click', () => {
-  if (Date.now() - rz < 3000) { [1, 2, 3, 4].forEach((n) => { T[n] = { t: n, n: '', s: -1, st: 0, en: 0, ts: Date.now() }; }); save(); draw(); $('reset').textContent = 'تصفير'; }
+  if (Date.now() - rz < 3000) { const ts = Date.now(); clearAll(ts); try { fetch(NTFY, { method: 'POST', body: JSON.stringify({ k: 'kanz-reset', ts }) }).catch(() => {}); } catch (e) {} $('reset').textContent = 'تصفير'; rz = 0; }
   else { rz = Date.now(); $('reset').textContent = 'اضغط مرة ثانية'; setTimeout(() => { $('reset').textContent = 'تصفير'; }, 3000); }
 });
 
-function online(on) { $('dot').classList.toggle('on', on); $('net').textContent = on ? 'متصل: التحديث تلقائي' : 'غير متصل: استخدم + و −'; }
+function online(on) { $('dot').classList.toggle('on', on); $('net').textContent = on ? 'متصل: التحديث تلقائي' : 'غير متصل: استخدم الأزرار'; }
 function parse(raw) { try { const o = JSON.parse(raw); if (o.event === 'message') apply(JSON.parse(o.message)); } catch (e) {} }
 function history() {
-  try { fetch(NTFY + '/json?poll=1&since=3h').then((r) => r.text()).then((t) => { t.split('\n').forEach((ln) => { if (ln.trim()) parse(ln); }); }).catch(() => {}); } catch (e) {}
+  try { fetch(NTFY + '/json?poll=1&since=5h').then((r) => r.text()).then((t) => {
+    const all = []; t.split('\n').forEach((ln) => { try { const o = JSON.parse(ln); if (o.event === 'message') all.push(JSON.parse(o.message)); } catch (e) {} });
+    all.sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(apply);
+  }).catch(() => {}); } catch (e) {}
 }
 function listen() {
   try {
