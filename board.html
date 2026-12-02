@@ -66,7 +66,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <div class="names" id="names"></div>
 <div id="lanes"></div>
 
-<script src="common.js?v=7"></script>
+<script src="common.js?v=8"></script>
 <script>
 const N = STATIONS.length;
 const blank = (n, ts) => ({ t: n, d: '', n: '', s: -1, st: 0, en: 0, dn: [], ts: ts || 0 });
@@ -127,13 +127,15 @@ function draw() {
   const order = [1, 2, 3, 4].filter((n) => T[n].s >= 0).sort((a, b) => (total(b) - total(a)) || ((T[a].en || T[a].ts) - (T[b].en || T[b].ts)));
   [1, 2, 3, 4].forEach((n) => {
     const x = T[n], e = el[n];
-    e.name.textContent = x.n || 'الورقة ' + n;
+    e.name.textContent = x.n || 'بانتظار الفريق';
     e.sub.textContent = x.s < 0 ? 'لم يبدأ' : x.s >= N ? (x.q >= 0 ? 'جودة العرض: ' + x.q + ' من 100' : 'وصل إلى الكنز') : 'الآن: ' + STATIONS[x.s];
     e.sub.className = x.s < 0 ? 'wait' : '';
     e.nodes.forEach((d, i) => { d.className = 'node' + (i < x.s ? ' done' : i === x.s ? ' now' : ''); d.textContent = i < x.s ? stationPoints(table(), n, i) : i + 1; d.style.background = i < x.s ? TEAM_COLORS[n] : ''; d.style.borderColor = i < x.s ? TEAM_COLORS[n] : ''; });
     e.score.textContent = total(n);
     const r = order.indexOf(n); e.rank.textContent = r < 0 || total(n) === 0 ? '' : 'المركز ' + (r + 1);
     e.lane.classList.toggle('lead', r === 0 && total(n) > 0);
+    /* leaders move to the top; teams that have not started stay below in paper order */
+    e.lane.style.order = r < 0 ? 10 + n : r;
   });
 }
 setInterval(() => { [1, 2, 3, 4].forEach((n) => { const x = T[n]; el[n].time.textContent = x.s < 0 || !x.st ? '--:--' : fmt((x.en || Date.now()) - x.st); }); }, 500);
