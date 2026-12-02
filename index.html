@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة الكنز</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one phone-width column, a station strip on top, one big card per station */
+  --ink:#0B2233; --deep:#123A52; --sea:#19B5A5; --sun:#FFC83D; --coral:#FF6B5E; --paper:#FFF8EC;
+  --team:#19B5A5;
+  --display:"Lalezar","Tajawal",system-ui,sans-serif; --body:"Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--ink);color:#fff;font-family:var(--body);font-size:18px;line-height:1.6;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#fx{position:fixed;inset:0;z-index:50;pointer-events:none;display:none}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-family:var(--display);font-weight:400;font-size:54px;line-height:1.1;margin:10px 0 0;text-align:center;color:var(--sun);text-shadow:0 4px 0 #b9860a,0 10px 24px rgba(0,0,0,.4)}
+.sub{text-align:center;font-weight:700;font-size:20px;margin:6px 0 18px;color:#CFEDEA}
+.hidden{display:none!important}
+
+/* pick */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{font-family:var(--display);font-size:72px;line-height:1;padding:22px 0 16px;border:0;border-radius:26px;color:var(--ink);cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.28);transition:transform .12s;animation:bob 2.6s ease-in-out infinite}
+.tile small{display:block;font-family:var(--body);font-weight:800;font-size:16px;margin-top:6px}
+.tile:nth-child(2){animation-delay:.3s}.tile:nth-child(3){animation-delay:.6s}.tile:nth-child(4){animation-delay:.9s}
+.tile.sel{outline:6px solid #fff;transform:scale(1.04)}
+.tile:active{transform:translateY(6px)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.field{margin:18px 0 0}
+.field label{display:block;font-weight:800;margin-bottom:6px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.nchip{font:inherit;font-weight:800;font-size:20px;padding:10px;border-radius:14px;border:3px solid #2C5B74;background:#0F2F44;color:#fff;cursor:pointer}
+.nchip.sel{background:#fff;color:var(--ink);border-color:#fff}
+input[type=text],input[type=tel]{width:100%;font:inherit;font-weight:800;font-size:22px;padding:14px 16px;border-radius:16px;border:3px solid #2C5B74;background:#0F2F44;color:#fff;text-align:center}
+input:focus-visible,button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.go{width:100%;margin-top:18px;font-family:var(--display);font-size:32px;padding:14px;border:0;border-radius:20px;background:var(--sun);color:var(--ink);cursor:pointer;box-shadow:0 7px 0 #b9860a}
+.go:active{transform:translateY(5px);box-shadow:0 2px 0 #b9860a}
+.go:disabled{opacity:.45;cursor:not-allowed}
+
+/* play header */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--team);color:var(--ink);font-weight:800;padding:6px 14px;border-radius:999px;font-size:17px;max-width:62%}
+.chip b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font-family:var(--display);font-size:28px;color:var(--sun);font-variant-numeric:tabular-nums;direction:ltr}
+.track{display:flex;justify-content:space-between;align-items:flex-start;position:relative;margin:4px 2px 16px}
+.track::before{content:"";position:absolute;top:19px;right:18px;left:18px;border-top:4px dashed #2C5B74}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:44px;font-size:12px;font-weight:800;color:#7FA6B8}
+.st i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0F2F44;border:3px solid #2C5B74;font-style:normal;font-family:var(--display);font-size:20px;color:#7FA6B8}
+.st.done i{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.st.done{color:var(--sun)}
+.st.now i{background:var(--team);border-color:#fff;color:var(--ink);animation:pulse 1.2s ease-in-out infinite}
+.st.now{color:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+
+/* card */
+.card{background:var(--paper);color:var(--ink);border-radius:28px;padding:20px 18px 22px;box-shadow:0 14px 0 rgba(0,0,0,.25);animation:in .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes in{from{transform:translateY(30px) scale(.96)}to{transform:none}}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.badge{flex:none;display:grid;place-items:center;width:74px;height:74px;border-radius:22px;background:var(--team);animation:wig 2.4s ease-in-out infinite}
+.badge svg{width:44px;height:44px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes wig{0%,100%{rotate:-5deg}50%{rotate:5deg}}
+.head h2{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;margin:0}
+.head p{margin:0;font-weight:800;color:#3B6377;font-size:16px}
+.steps{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;counter-reset:n}
+.steps li{counter-increment:n;display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;background:#fff;border-radius:16px;padding:10px 12px}
+.steps li::before{content:counter(n);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display);font-size:20px}
+.say{margin:10px 0 0}
+.say h3{margin:0 0 6px;font-size:16px;font-weight:800;color:#3B6377}
+.phrase{display:flex;align-items:center;gap:10px;width:100%;text-align:right;font:inherit;font-weight:800;font-size:19px;line-height:1.5;background:var(--ink);color:#fff;border:0;border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.phrase span{flex:1}
+.phrase em{flex:none;font-style:normal;font-size:14px;background:var(--sun);color:var(--ink);border-radius:999px;padding:3px 10px}
+.phrase.ok em{background:var(--sea)}
+.tips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.tips span{background:#FFE6A6;border-radius:999px;padding:5px 12px;font-weight:800;font-size:16px}
+.photo{position:relative;border-radius:20px;overflow:hidden;margin:10px 0;border:5px solid var(--ink)}
+.photo img{display:block;width:100%;max-width:100%}
+.photo::after{content:"الورقة مخبأة هنا";position:absolute;bottom:10px;right:10px;background:var(--coral);color:#fff;font-weight:800;padding:4px 14px;border-radius:999px;animation:pulse 1.2s infinite}
+.radar{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,200,61,.0) 0 18%,rgba(255,200,61,.35) 19% 20%,rgba(255,200,61,0) 21%);animation:radar 2s linear infinite}
+@keyframes radar{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.code{display:flex;gap:10px;align-items:stretch;margin-top:8px}
+.code input{flex:1;letter-spacing:.35em;direction:ltr;background:#fff;color:var(--ink);border-color:var(--ink)}
+.code button{flex:none;font-family:var(--display);font-size:24px;border:0;border-radius:16px;background:var(--coral);color:#fff;padding:0 18px;cursor:pointer;box-shadow:0 5px 0 #b33f35}
+.msg{min-height:26px;font-weight:800;color:var(--coral);margin:6px 2px 0}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.next{width:100%;margin-top:16px;font-family:var(--display);font-size:30px;padding:12px;border:0;border-radius:20px;background:var(--sea);color:var(--ink);cursor:pointer;box-shadow:0 7px 0 #0d7b70}
+.next:active{transform:translateY(5px);box-shadow:0 2px 0 #0d7b70}
+.back{display:block;margin:14px auto 0;background:none;border:0;color:#9CC3D3;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:underline}
+
+/* station passed overlay */
+#pass{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--team);color:var(--ink);text-align:center;padding:20px}
+#pass div{font-family:var(--display);font-size:64px;line-height:1.1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#pass small{display:block;font-family:var(--body);font-weight:800;font-size:22px;margin-top:10px}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg)}to{transform:none}}
+.trophy{font-size:0;display:grid;place-items:center;margin:6px auto}
+.trophy svg{width:150px;height:150px;animation:bob 1.6s ease-in-out infinite}
+.big{font-family:var(--display);font-size:60px;text-align:center;color:var(--coral);line-height:1.1;direction:ltr}
+.center{text-align:center;font-weight:800;font-size:22px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+<main>
+  <section id="pick">
+    <h1>رحلة الكنز</h1>
+    <p class="sub">اختر رقم ورقتك</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="field">
+      <label for="tname">اسم الفريق</label>
+      <div class="names" id="names"></div>
+      <input type="text" id="tname" maxlength="20" autocomplete="off" placeholder="اكتب اسم فريقك">
+    </div>
+    <button class="go" id="start" disabled>ابدأ</button>
+  </section>
+
+  <section id="play" class="hidden">
+    <div class="bar">
+      <div class="chip"><b id="cnum">1</b><span id="cname"></span></div>
+      <div class="clock" id="clock">00:00</div>
+    </div>
+    <div class="track" id="track"></div>
+    <div id="stage"></div>
+    <button class="back" id="reset">بداية جديدة</button>
+  </section>
+</main>
+<div id="pass" class="hidden"><div id="passt"></div></div>
+
+<script src="common.js"></script>
+<script>
+const CODES = { 1: '2841', 2: '5073', 3: '9164', 4: '3728' };
+const EMAIL = 'Omar26.shi@gmail.com';
+const IC = {
+  find: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>',
+  cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/>',
+  lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+  slide: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M8 9h8M8 12h5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+};
+const svg = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>';
+function stages(t, name) {
+  const who = name ? 'عرض فريق ' + name : 'عرض الفريق ' + t;
+  return [
+    { ic: 'find', h: 'ابحث', p: 'أين الورقة؟' },
+    { ic: 'cam', h: 'صوّر', p: 'ChatGPT يقرأ الورقة', steps: ['افتح ChatGPT: مشروع مساعدي', 'اضغط + ثم الكاميرا', 'صوّر الورقة كلها'], say: ['اقرأ هذه الورقة. اكتب النص كما هو.'], tips: ['صورة واضحة', 'ضوء جيد', 'كل الورقة'] },
+    { ic: 'lang', h: 'ترجم', p: 'من الإنجليزية إلى العربية', steps: ['اكتب الطلب في نفس المحادثة', 'اقرأ الترجمة'], say: ['ترجم إلى العربية. ترجمة بسيطة.'], tips: ['لم تفهم كلمة؟ اكتب: اشرح ببساطة'] },
+    { ic: 'list', h: 'لخّص', p: 'أهم 5 أفكار', steps: ['اطلب الملخص', 'تأكد: 5 نقاط واضحة'], say: ['لخّص في 5 نقاط. اشرح ببساطة.', 'ما أهم 3 أفكار؟'], tips: ['قصير', 'واضح', 'بكلماتنا'] },
+    { ic: 'slide', h: 'صمّم', p: 'عرض احترافي في Canva', steps: ['اطلب العرض من Canva', 'افتحه وراجع العربية', 'اطلب تعديلاً واحداً'], say: ['Canva عرض 5 شرائح عن هذا الملخص. عنوان واضح. 3 نقاط في كل شريحة. صورة كبيرة. لونان.'], tips: ['عنوان واضح', '3 نقاط فقط', 'صورة كبيرة', 'لونان', 'اسم الفريق'] },
+    { ic: 'mail', h: 'أرسل', p: 'إلى بريد المدرب', steps: ['انسخ رابط العرض', 'اطلب من ChatGPT إرسال البريد', 'اقرأه ثم اضغط إرسال'], say: ['أرسل بريداً إلى ' + EMAIL + '. العنوان: ' + who + '. مع رابط العرض.'], tips: [EMAIL] },
+    { ic: 'mic', h: 'اعرض', p: 'واحد من الفريق يعرض', steps: ['اختاروا من يعرض', 'تدرّبوا مرة واحدة', 'الوقت: 3 دقائق'], say: [], tips: ['كل الشرائح', 'بهدوء', 'سؤال من المدرب'] },
+  ];
+}
+
+let S = { team: 0, name: '', stage: 0, start: 0, end: 0 };
+try { const x = JSON.parse(localStorage.getItem('kanz') || 'null'); if (x && x.team) S = x; } catch (e) {}
+const save = () => { try { localStorage.setItem('kanz', JSON.stringify(S)); } catch (e) {} };
+const $ = (id) => document.getElementById(id);
+function send() {
+  if (!S.team) return;
+  try { fetch(NTFY, { method: 'POST', body: JSON.stringify({ k: 'kanz', t: S.team, n: S.name, s: S.stage, st: S.start, en: S.end, ts: Date.now() }) }).catch(() => {}); } catch (e) {}
+}
+
+/* pick screen */
+let pickT = 0;
+[1, 2, 3, 4].forEach((n) => {
+  const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.style.background = TEAM_COLORS[n];
+  b.innerHTML = n + '<small>الورقة ' + n + '</small>';
+  b.addEventListener('click', () => { pickT = n; document.querySelectorAll('.tile').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); ready(); });
+  $('tiles').appendChild(b);
+});
+const ready = () => { $('start').disabled = !(pickT && $('tname').value.trim()); };
+['الأبطال', 'نيوم', 'الفاروق', 'فريده'].forEach((nm) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nchip'; b.textContent = nm; b.addEventListener('click', () => { $('tname').value = nm; document.querySelectorAll('.nchip').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); ready(); }); $('names').appendChild(b); });
+$('tname').addEventListener('input', () => { document.querySelectorAll('.nchip').forEach((x) => x.classList.toggle('sel', x.textContent === $('tname').value.trim())); ready(); });
+$('start').addEventListener('click', () => {
+  S = { team: pickT, name: $('tname').value.trim().slice(0, 20), stage: 0, start: Date.now(), end: 0 }; save(); send(); show();
+});
+let rz = 0;
+$('reset').addEventListener('click', () => {
+  if (Date.now() - rz < 3000) { S = { team: 0, name: '', stage: 0, start: 0, end: 0 }; save(); location.reload(); }
+  else { rz = Date.now(); $('reset').textContent = 'اضغط مرة ثانية للتأكيد'; setTimeout(() => { $('reset').textContent = 'بداية جديدة'; }, 3000); }
+});
+
+function show() {
+  if (!S.team) { $('pick').classList.remove('hidden'); $('play').classList.add('hidden'); return; }
+  $('pick').classList.add('hidden'); $('play').classList.remove('hidden');
+  document.documentElement.style.setProperty('--team', TEAM_COLORS[S.team]);
+  $('cnum').textContent = S.team; $('cname').textContent = S.name || 'الورقة ' + S.team;
+  const tr = $('track'); tr.innerHTML = '';
+  STATIONS.forEach((nm, i) => { const d = document.createElement('div'); d.className = 'st' + (i < S.stage ? ' done' : i === S.stage ? ' now' : ''); d.innerHTML = '<i>' + (i < S.stage ? '✓' : i + 1) + '</i>'; const s = document.createElement('span'); s.textContent = nm; d.appendChild(s); tr.appendChild(d); });
+  render();
+}
+
+function render() {
+  const box = $('stage'); box.innerHTML = '';
+  const L = stages(S.team, S.name);
+  if (S.stage >= L.length) {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<div class="trophy"><svg viewBox="0 0 64 64"><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#FFC83D" stroke="#0B2233" stroke-width="3"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" fill="none" stroke="#0B2233" stroke-width="3"/><path d="M26 38h12v8H26zM20 46h24v8H20z" fill="#FF6B5E" stroke="#0B2233" stroke-width="3"/></svg></div>'
+      + '<div class="head" style="justify-content:center"><h2>وصلتم إلى الكنز!</h2></div><div class="big" id="total"></div><p class="center">ارفعوا أيديكم للمدرب</p>';
+    box.appendChild(c); $('total').textContent = fmt((S.end || Date.now()) - S.start); return;
+  }
+  const st = L[S.stage];
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = '<div class="head"><div class="badge">' + svg(st.ic) + '</div><div><h2></h2><p></p></div></div>';
+  c.querySelector('h2').textContent = (S.stage + 1) + '. ' + st.h; c.querySelector('p').textContent = st.p;
+  if (S.stage === 0) {
+    const ph = document.createElement('div'); ph.className = 'photo'; ph.innerHTML = '<img alt="صورة مكان الورقة" src="p' + S.team + '.jpg"><div class="radar"></div>'; c.appendChild(ph);
+    const ol = document.createElement('ul'); ol.className = 'steps'; ['واحد من الفريق يبحث في هذا المكان', 'أحضر الورقة رقم ' + S.team + ' إلى فريقك', 'اكتب الرمز المكتوب على الورقة'].forEach((x) => { const li = document.createElement('li'); li.textContent = x; ol.appendChild(li); }); c.appendChild(ol);
+    const f = document.createElement('div'); f.className = 'code'; f.innerHTML = '<input type="tel" id="code" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="رمز الورقة"><button type="button" id="chk">وجدناها!</button>'; c.appendChild(f);
+    const m = document.createElement('div'); m.className = 'msg'; m.id = 'msg'; c.appendChild(m);
+    box.appendChild(c);
+    const tryit = () => { const v = $('code').value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if (v === CODES[S.team]) advance(); else { $('msg').textContent = 'الرمز غير صحيح. انظر إلى الورقة مرة ثانية.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); } };
+    $('chk').addEventListener('click', tryit); $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryit(); });
+    return;
+  }
+  const ol = document.createElement('ul'); ol.className = 'steps'; st.steps.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ol.appendChild(li); }); c.appendChild(ol);
+  if (st.say.length) {
+    const d = document.createElement('div'); d.className = 'say'; d.innerHTML = '<h3>اكتب في ChatGPT (اضغط للنسخ)</h3>';
+    st.say.forEach((x) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'phrase'; const s = document.createElement('span'); s.textContent = x; const e = document.createElement('em'); e.textContent = 'نسخ'; b.appendChild(s); b.appendChild(e);
+      b.addEventListener('click', () => { const ok = () => { b.classList.add('ok'); e.textContent = 'تم النسخ'; setTimeout(() => { b.classList.remove('ok'); e.textContent = 'نسخ'; }, 1800); };
+        try { navigator.clipboard.writeText(x).then(ok, () => { e.textContent = 'انسخ يدوياً'; }); } catch (err) { e.textContent = 'انسخ يدوياً'; } });
+      d.appendChild(b); });
+    c.appendChild(d);
+  }
+  const tp = document.createElement('div'); tp.className = 'tips'; st.tips.forEach((x) => { const s = document.createElement('span'); s.textContent = x; tp.appendChild(s); }); c.appendChild(tp);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'next'; b.textContent = S.stage === L.length - 1 ? 'عرضنا! انتهينا' : 'انتهينا من هذه المحطة'; b.addEventListener('click', advance); c.appendChild(b);
+  box.appendChild(c);
+}
+
+function advance() {
+  const passed = S.stage; S.stage += 1; if (S.stage >= STATIONS.length) S.end = Date.now(); save(); send();
+  $('passt').innerHTML = ''; const d = $('passt'); d.textContent = 'المحطة ' + (passed + 1) + ' ✓'; const sm = document.createElement('small'); sm.textContent = S.stage >= STATIONS.length ? 'أحسنتم!' : 'التالي: ' + STATIONS[S.stage]; d.appendChild(sm);
+  $('pass').classList.remove('hidden'); confetti($('fx'), S.stage >= STATIONS.length ? 5000 : 1800);
+  setTimeout(() => { $('pass').classList.add('hidden'); show(); window.scrollTo(0, 0); }, 1700);
+}
+
+setInterval(() => { if (S.team) $('clock').textContent = fmt((S.end || Date.now()) - S.start); }, 500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) send(); });
+
+/* background: drifting map shapes */
+(function () {
+  const cv = $('bg'), c = cv.getContext('2d'); let W, H, P;
+  const cols = ['#19B5A5', '#FF6B5E', '#8E7CFF', '#FFC83D'];
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; P = Array.from({ length: 26 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, r: 8 + Math.random() * 22, v: 0.15 + Math.random() * 0.35, k: i % 3, col: cols[i % 4], a: Math.random() * 6 })); }
+  size(); addEventListener('resize', size);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function tick() {
+    c.fillStyle = '#0B2233'; c.fillRect(0, 0, W, H);
+    P.forEach((p) => { p.y -= p.v; p.a += 0.004; if (p.y < -40) { p.y = H + 40; p.x = Math.random() * W; }
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.globalAlpha = 0.16; c.fillStyle = p.col;
+      if (p.k === 0) { c.beginPath(); c.arc(0, 0, p.r, 0, 7); c.fill(); } else if (p.k === 1) c.fillRect(-p.r, -p.r, p.r * 2, p.r * 2); else { c.beginPath(); c.moveTo(0, -p.r); c.lineTo(p.r, p.r); c.lineTo(-p.r, p.r); c.closePath(); c.fill(); }
+      c.restore(); });
+    if (!still) requestAnimationFrame(tick);
+  })();
+})();
+show(); send();
+</script>
+</body>
+</html>
