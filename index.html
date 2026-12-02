@@ -23,6 +23,12 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px
 h1{font-family:var(--display);font-weight:400;font-size:54px;line-height:1.1;margin:10px 0 0;text-align:center;color:var(--sun);text-shadow:0 4px 0 #b9860a,0 10px 24px rgba(0,0,0,.4)}
 .sub{text-align:center;font-weight:700;font-size:20px;margin:6px 0 18px;color:#CFEDEA}
 .hidden{display:none!important}
+.how{list-style:none;counter-reset:h;margin:0 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.how li{counter-increment:h;background:var(--deep);border-radius:18px;padding:12px 12px 12px 10px;display:grid;gap:2px;position:relative;padding-right:52px;min-height:72px;align-content:center}
+.how li::before{content:counter(h);position:absolute;right:10px;top:50%;translate:0 -50%;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sun);color:var(--ink);font-family:var(--display);font-size:22px}
+.how b{font-size:18px;font-weight:800;line-height:1.3}
+.how span{font-size:14px;font-weight:700;color:#CFEDEA;line-height:1.3}
+.pickh{font-family:var(--display);font-weight:400;font-size:30px;text-align:center;margin:0 0 12px;color:#fff}
 .logo{background:#fff;border-radius:18px;padding:10px 16px;margin:0 auto 6px;max-width:340px}
 .logo img{display:block;width:100%;max-width:100%}
 
@@ -115,7 +121,14 @@ input:focus-visible,button:focus-visible{outline:4px solid var(--sun);outline-of
   <section id="pick">
     <div class="logo"><img src="logo.png" alt="الجمعية السعودية للإعاقة السمعية"></div>
     <h1>رحلة الكنز</h1>
-    <p class="sub">اختر رقم ورقتك</p>
+    <p class="sub">نشاط اليوم الرابع: من ورقة مخبأة إلى عرض احترافي</p>
+    <ol class="how">
+      <li><b>ابحث</b><span>عن ورقتك المخبأة</span></li>
+      <li><b>اكتب الرمز</b><span>المكتوب على الورقة</span></li>
+      <li><b>صوّر وترجم ولخّص</b><span>مع ChatGPT</span></li>
+      <li><b>صمّم وأرسل واعرض</b><span>عرض فريقك</span></li>
+    </ol>
+    <h2 class="pickh">اختر رقم ورقتك</h2>
     <div class="tiles" id="tiles"></div>
     <div class="field">
       <label for="tname">اسم الفريق</label>
